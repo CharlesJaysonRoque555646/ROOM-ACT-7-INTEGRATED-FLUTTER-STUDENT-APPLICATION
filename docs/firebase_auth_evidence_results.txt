@@ -1,0 +1,12 @@
+The Dart VM service is listening on http://127.0.0.1:52124/4YGcwyuKGY8=/
+START:
+PASS: (setUpAll)
+START:
+PASS: evidence: authentication, validation, navigation and logout
+START:
+PASS: evidence: CRUD and two-account record separation
+START:
+PASS: evidence: upload UI writes metadata to each account UID
+START:
+PASS: (tearDownAll)
+RESULT: 5 passed, 0 failed (includes suite setup/teardown).

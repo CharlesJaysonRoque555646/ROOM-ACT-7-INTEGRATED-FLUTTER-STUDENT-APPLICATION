@@ -22,9 +22,10 @@ continues to be used; it does not become a Firebase-protected upload endpoint.
 
 ## Live demonstration and screenshots
 
-Automated tests verify the UI and data paths with isolated doubles. The local
-browser could not reach the preview server in this restricted session, so the
-live demonstration below still needs to be recorded in Chrome.
+All 12 live testing scenarios passed on 2 December 2026 in the running Web app
+using real Firebase Authentication, Cloud Firestore, and Cloudinary services.
+The 25 screenshots in `screenshots/firebase_auth_live/` record the completed
+demonstration below. `firebase_auth_live_results.txt` records the observations.
 
 1. Capture Login and Register with passwords hidden.
 2. Register Account A. Capture Dashboard and Profile showing its email and UID.
@@ -47,12 +48,14 @@ Deleting Firestore metadata does not remove its Cloudinary image.
 
 ## Verified automated checks
 
-74 application tests pass, including rejection of anonymous sessions, saved
+77 application tests pass, including rejection of anonymous sessions, saved
 registered sessions, account changes clearing pushed screens and Social state,
 UID-scoped CRUD, duplicate login prevention, auth errors, and upload metadata.
 Tests also verify that anonymous/signed-out uploads never start, account changes
 cannot attach an upload to another user, and metadata failures show a warning.
-Static analysis and the Web release build pass. See the three
+Static analysis and the Web release build pass. The 21 screenshots in
+`screenshots/firebase_auth_automated/` document the passing automated UI flows
+using isolated service doubles; they do not establish live cloud success. See the three
 `firebase_auth_*_results.txt` files in this folder for the results.
 
 ## Submission
@@ -62,8 +65,8 @@ The local reports are `ROQUE_Firebase_Authentication_Activity.docx` and
 The editable Google Docs version is:
 https://docs.google.com/document/d/1S3Jf4_Xndwd7nNkftq3o2YBGjm-N-TOWdIQbFfHzhIE/edit
 
-Add the live evidence above to the Google Docs report,
-complete the testing table with actual observed results, and download it as PDF.
+The Google Docs report and local exports include all 25 live screenshots,
+the completed testing table, and the guide-question answers.
 Submit the PDF and the repository link to Blackboard:
 
 https://github.com/CharlesJaysonRoque555646/ROOM-ACT-7-INTEGRATED-FLUTTER-STUDENT-APPLICATION

@@ -37,7 +37,7 @@ flutter run -d chrome
 Or double-click `START_STUDENT_APP.cmd`. Use Register for a new account, or log
 in with an existing registered email and password.
 
-Validation: 74 application tests passed (76 including setup/teardown), analysis
+Validation: 77 application tests passed (79 including setup/teardown), analysis
 found no issues, and the Web release build passed. Because this restricted
 session blocks the standard test runner's loopback connection, tests ran in the
 Flutter test engine using the same test declarations and assertions. Firebase
@@ -47,7 +47,14 @@ do not substitute for the activity's live two-account demonstration.
 Results are in `docs/firebase_auth_test_results.txt`,
 `docs/firebase_auth_analysis_results.txt`, and
 `docs/firebase_auth_web_build_results.txt`.
-See `docs/FIREBASE_AUTH_SETUP.md` for the live verification and submission steps.
+The 21 automated UI screenshots are in `docs/screenshots/firebase_auth_automated/`.
+They use isolated service doubles; see that folder's README for their scope.
+All 12 live scenarios also passed on 2 December 2026 using real Firebase and
+Cloudinary services. The 25 live screenshots are in
+`docs/screenshots/firebase_auth_live/`. Account A and Account B have separate
+student records and upload metadata; Account A's records remained after signing
+back in. The completed report is `docs/ROQUE_Firebase_Authentication_Activity.pdf`,
+with an editable `.docx` version beside it. See `docs/FIREBASE_AUTH_SETUP.md`.
 
 ## Earlier activity notes
 

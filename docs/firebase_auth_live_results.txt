@@ -1,0 +1,41 @@
+Firebase Email/Password Authentication activity - live verification
+Date: 2 December 2026 (Asia/Manila)
+Target: http://127.0.0.1:8766/
+Services: Firebase Authentication, Cloud Firestore, Cloudinary
+
+PASS: Register a valid account - Account A and Account B registered and opened Dashboard.
+PASS: Register an existing email - Firebase returned email-already-in-use.
+PASS: Submit mismatched passwords - form displayed Passwords do not match.
+PASS: Incorrect login credentials - Firebase returned invalid-credential.
+PASS: Valid login credentials - Account A signed in again successfully.
+PASS: Four destinations - Dashboard, Calculator, Social, and Profile opened.
+PASS: Student CRUD - created Alex Reyes BSIT, Bea Santos BSIT, Carlo Cruz BSCS;
+      changed Alex to BSCS; confirmed deletion of the disposable Carlo test record.
+PASS: Account isolation - Account B initially had no students, then saved Dana Lim BSIT.
+      Account A retained Alex and Bea and did not display Dana after signing back in.
+PASS: Image upload - both accounts uploaded different PNG files to Cloudinary.
+      Firestore upload documents contained imageUrl, publicId, and server createdAt.
+PASS: Social image - Account A's uploaded image displayed with its author email;
+      Like and the comment Uploaded image verified. worked.
+PASS: Logout - returned to Login; previous account screens were removed.
+PASS: Sign back in - Account A's saved student records remained unchanged.
+
+Additional live checks: 20+5=25, 20-5=15, 20*5=100, 20/5=4.
+Calculator result and Social like/comment state were retained when switching tabs.
+
+Account A UID: xgcYiLpxpNgBa0jQKfnG5wUCAFE2
+Upload document: users/xgcYiLpxpNgBa0jQKfnG5wUCAFE2/uploads/zMCVkAaPHwZmtaHgGT1E
+publicId: ybjpzzorymht44l12psj
+imageUrl: https://res.cloudinary.com/vcjlwoxo/image/upload/v1796218878/ybjpzzorymht44l12psj.png
+createdAt: 2 December 2026, 9:41:20 PM UTC+8
+
+Account B UID: Re0BdjhgxDPLFJUeD56npM36ffn2
+Upload document: users/Re0BdjhgxDPLFJUeD56npM36ffn2/uploads/EE1SemDsg7Lxe3mwVUpI
+publicId: rvj0qxgjjlz1e6n8c5p6
+imageUrl: https://res.cloudinary.com/vcjlwoxo/image/upload/v1796219401/rvj0qxgjjlz1e6n8c5p6.png
+createdAt: 2 December 2026, 9:50:01 PM UTC+8
+
+Evidence: docs/screenshots/firebase_auth_live/ (25 actual browser screenshots).
+Automated results are separate: 77 application tests, 79 including suite setup/teardown.
+Static analysis: no issues. Web release build: passed.
+Blackboard submission was not performed.

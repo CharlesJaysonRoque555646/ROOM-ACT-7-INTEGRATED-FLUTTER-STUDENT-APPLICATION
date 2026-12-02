@@ -1,4 +1,4 @@
-The Dart VM service is listening on http://127.0.0.1:56329/clG-k_iToQg=/
+The Dart VM service is listening on http://127.0.0.1:56678/-Sc8-4Ufvdg=/
 START:
 PASS: (setUpAll)
 START:
@@ -150,5 +150,11 @@ PASS: student records resolve through each signed-in UID and persist on return
 START:
 PASS: authentication stream errors do not show account content
 START:
+PASS: evidence: authentication, validation, navigation and logout
+START:
+PASS: evidence: CRUD and two-account record separation
+START:
+PASS: evidence: upload UI writes metadata to each account UID
+START:
 PASS: (tearDownAll)
-RESULT: 76 passed, 0 failed (includes suite setup/teardown).
+RESULT: 79 passed, 0 failed (includes suite setup/teardown).
