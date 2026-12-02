@@ -1,0 +1,154 @@
+The Dart VM service is listening on http://127.0.0.1:56329/clG-k_iToQg=/
+START:
+PASS: (setUpAll)
+START:
+PASS: 01 admin login opens MainScreen and stores session
+START:
+PASS: 02 feed shows the two sample posts
+START:
+PASS: 03 empty post fields show validation
+START:
+PASS: 04 invalid URL shows validation
+START:
+PASS: 05 valid post is first and uses logged-in username
+START:
+PASS: 06 like toggles on and off
+START:
+PASS: 07 nonempty comment appears and increments count
+START:
+PASS: 08 whitespace-only comment is ignored
+START:
+PASS: 09 sample interactions stay attached after prepending a post
+START:
+PASS: 10 posts likes and comments survive tab switching
+START:
+PASS: 11 logout clears stack and new account authors new posts
+START:
+PASS: 12 registration validation and password visibility
+START:
+PASS: Integration 01 application starts on Login
+START:
+PASS: Integration 02 empty login fields show validation
+START:
+PASS: Integration 03 incorrect credentials are rejected
+START:
+PASS: Integration 04 admin opens Dashboard in correct tab order
+START:
+PASS: Integration 05 Dashboard shows current username
+START:
+PASS: Integration 06 calculator 10 plus 5 is 15.0
+START:
+PASS: Integration 07 calculator inputs and result survive tab switches
+START:
+PASS: Integration 08 created post has current username
+START:
+PASS: Integration 09 like and comment update correctly
+START:
+PASS: Integration 10 Social state survives tab switches
+START:
+PASS: Integration 11 Profile shows student information and session
+START:
+PASS: Integration 12 Profile logout clears username and routes
+START:
+PASS: Integration 13 registered account changes Dashboard and Profile username
+START:
+PASS: Integration 14 registered account authors posts
+START:
+PASS: Integration calculator operations validation zero division and Clear
+START:
+PASS: Activity login visibility and keyboard submit work
+START:
+PASS: Activity registration visibility controls are independent
+START:
+PASS: Activity empty registration and Back preserve logged-out state
+START:
+PASS: Activity calculator accepts decimals negatives and whitespace
+START:
+PASS: Activity calculator rejects text and non-finite numbers
+START:
+PASS: Activity dismissing Create Post leaves the feed unchanged
+START:
+PASS: Activity unavailable images display the fallback icon
+START:
+PASS: Activity navigation fits phone and desktop window sizes
+START:
+PASS: Lab 9 opens the form and empty record list
+START:
+PASS: Lab 9 rejects empty and whitespace-only fields
+START:
+PASS: Lab 9 enforces the 80 character limit on both fields
+START:
+PASS: Lab 9 creates three distinct documents and trims input
+START:
+PASS: Lab 9 editing fills values and updates the same document
+START:
+PASS: Lab 9 cancel edit clears the form without writing
+START:
+PASS: Lab 9 cancel and confirm deletion target the correct ID
+START:
+PASS: Lab 9 deleting an edited record resets Add Student mode
+START:
+PASS: Lab 9 receives external changes through the stream
+START:
+PASS: Lab 9 leaving and reopening reloads saved records
+START:
+PASS: Lab 9 disables controls while saving and prevents duplicate writes
+START:
+PASS: Lab 9 save failure keeps input and restores controls
+START:
+PASS: Lab 9 read and delete failures show errors without losing data
+START:
+PASS: Lab 9 works at phone width without layout errors
+START:
+PASS: upload saves URL public ID and timestamp under its original UID
+START:
+PASS: anonymous and signed-out users cannot start a Cloudinary upload
+START:
+PASS: changing accounts during upload cannot save metadata to either account
+START:
+PASS: metadata failure warns that Cloudinary already received the image
+START:
+PASS: Cloudinary upload request sends multipart bytes and preset and reads the HTTPS URL
+START:
+PASS: Cloudinary upload request rejects unsupported, empty, and oversized files before HTTP
+START:
+PASS: Cloudinary upload request missing Cloud Name prevents a request
+START:
+PASS: Cloudinary upload request shows the Cloudinary rejection and releases the client
+START:
+PASS: Cloudinary upload request rejects invalid JSON and missing or insecure returned URLs
+START:
+PASS: Cloudinary upload request timeout releases the client and warns before another upload
+START:
+PASS: Cloudinary upload request network failures have a useful message
+START:
+PASS: Dashboard opens Image Upload with uploading disabled
+START:
+PASS: selection previews bytes and cancellation retains the image
+START:
+PASS: invalid selection preserves the previous valid image
+START:
+PASS: upload locks controls then displays the returned URL
+START:
+PASS: failed upload allows retry and keeps the selected image
+START:
+PASS: leaving the page during an upload does not update disposed state
+START:
+PASS: a saved anonymous session cannot open the dashboard
+START:
+PASS: a saved registered session opens its dashboard
+START:
+PASS: registering an existing email displays the Firebase error
+START:
+PASS: login locks the form and prevents duplicate requests
+START:
+PASS: account switch discards pushed routes and previous social state
+START:
+PASS: logout failure leaves the account open and allows retry
+START:
+PASS: student records resolve through each signed-in UID and persist on return
+START:
+PASS: authentication stream errors do not show account content
+START:
+PASS: (tearDownAll)
+RESULT: 76 passed, 0 failed (includes suite setup/teardown).

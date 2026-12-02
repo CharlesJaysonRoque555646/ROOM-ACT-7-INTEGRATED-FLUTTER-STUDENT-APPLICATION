@@ -3,10 +3,17 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class StudentCrudPage extends StatefulWidget {
-  const StudentCrudPage({super.key, this.studentCollection});
+  const StudentCrudPage({
+    super.key,
+    this.studentCollection,
+    this.auth,
+    this.firestore,
+  });
 
   // Tests can supply an isolated collection without accessing the live database.
   final CollectionReference<Map<String, dynamic>>? studentCollection;
+  final FirebaseAuth? auth;
+  final FirebaseFirestore? firestore;
 
   @override
   State<StudentCrudPage> createState() => _StudentCrudPageState();
@@ -29,9 +36,9 @@ class _StudentCrudPageState extends State<StudentCrudPage> {
     super.initState();
     students =
         widget.studentCollection ??
-        FirebaseFirestore.instance
+        (widget.firestore ?? FirebaseFirestore.instance)
             .collection('users')
-            .doc(FirebaseAuth.instance.currentUser!.uid)
+            .doc((widget.auth ?? FirebaseAuth.instance).currentUser!.uid)
             .collection('students');
     studentStream = students.snapshots();
   }

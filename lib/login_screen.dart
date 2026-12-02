@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
-import 'demo_auth.dart';
-import 'main_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.auth});
+
+  final FirebaseAuth? auth;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -13,30 +14,37 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final formKey = GlobalKey<FormState>();
-  final usernameController = TextEditingController();
+  final emailController = TextEditingController();
   final passwordController = TextEditingController();
   bool hidePassword = true;
+  bool loading = false;
 
-  void login() {
-    if (!formKey.currentState!.validate()) return;
-    final valid = DemoAuth.login(
-      usernameController.text.trim(),
-      passwordController.text,
-    );
-    if (valid) {
-      Navigator.of(
-        context,
-      ).pushReplacement(MaterialPageRoute(builder: (_) => const MainScreen()));
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid username or password.')),
+  Future<void> login() async {
+    if (loading || !formKey.currentState!.validate()) return;
+    setState(() => loading = true);
+    try {
+      await (widget.auth ?? FirebaseAuth.instance).signInWithEmailAndPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text,
       );
+      // AuthGate opens MainScreen when Firebase reports the new session.
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Login failed: ${error.code}')));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to log in. Please try again.')),
+      );
+    } finally {
+      if (mounted) setState(() => loading = false);
     }
   }
 
   @override
   void dispose() {
-    usernameController.dispose();
+    emailController.dispose();
     passwordController.dispose();
     super.dispose();
   }
@@ -61,18 +69,25 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 24),
               TextFormField(
-                controller: usernameController,
+                controller: emailController,
+                enabled: !loading,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
                 decoration: const InputDecoration(
-                  labelText: 'Username',
+                  labelText: 'Email',
                   border: OutlineInputBorder(),
                 ),
-                validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Enter your username.'
-                    : null,
+                validator: (value) {
+                  final email = value?.trim() ?? '';
+                  return email.isEmpty || !email.contains('@')
+                      ? 'Enter your email address.'
+                      : null;
+                },
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: passwordController,
+                enabled: !loading,
                 obscureText: hidePassword,
                 onFieldSubmitted: (_) => login(),
                 decoration: InputDecoration(
@@ -83,8 +98,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     icon: Icon(
                       hidePassword ? Icons.visibility : Icons.visibility_off,
                     ),
-                    onPressed: () =>
-                        setState(() => hidePassword = !hidePassword),
+                    onPressed: loading
+                        ? null
+                        : () => setState(() => hidePassword = !hidePassword),
                   ),
                 ),
                 validator: (value) {
@@ -96,11 +112,18 @@ class _LoginScreenState extends State<LoginScreen> {
                 },
               ),
               const SizedBox(height: 24),
-              ElevatedButton(onPressed: login, child: const Text('Login')),
+              ElevatedButton(
+                onPressed: loading ? null : login,
+                child: Text(loading ? 'Logging in...' : 'Login'),
+              ),
               TextButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const RegisterScreen()),
-                ),
+                onPressed: loading
+                    ? null
+                    : () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => RegisterScreen(auth: widget.auth),
+                        ),
+                      ),
                 child: const Text("Don't have an account? Register"),
               ),
             ],

@@ -6,39 +6,39 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:roque_navigation_app/demo_auth.dart';
 import 'package:roque_navigation_app/login_screen.dart';
 import 'package:roque_navigation_app/main.dart';
 import 'package:roque_navigation_app/main_screen.dart';
 import 'package:roque_navigation_app/social_media/create_post_sheet.dart';
 import 'package:roque_navigation_app/social_media/post_card.dart';
 
+import 'support/test_firebase.dart';
+
 final captureKey = GlobalKey();
+late TestAuth testAuth;
 
 Future<void> startApp(WidgetTester tester) async {
-  DemoAuth.registeredUsername = null;
-  DemoAuth.registeredPassword = null;
-  DemoAuth.logout();
+  testAuth = TestAuth();
 
   tester.view.physicalSize = const Size(430, 932);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
-    RepaintBoundary(key: captureKey, child: const StudentApp()),
+    RepaintBoundary(
+      key: captureKey,
+      child: StudentApp(auth: testAuth),
+    ),
   );
   await tester.pumpAndSettle();
 }
 
 Future<void> login(
   WidgetTester tester, [
-  String username = 'admin',
-  String password = 'admin123',
+  String username = 'account-a@example.com',
+  String password = 'test-password',
 ]) async {
-  await tester.enterText(
-    find.widgetWithText(TextFormField, 'Username'),
-    username,
-  );
+  await tester.enterText(find.widgetWithText(TextFormField, 'Email'), username);
   await tester.enterText(
     find.widgetWithText(TextFormField, 'Password'),
     password,
@@ -115,7 +115,7 @@ void main() {
     await capture(tester, '01_login');
     await login(tester);
     expect(find.byType(MainScreen), findsOneWidget);
-    expect(DemoAuth.currentUsername, 'admin');
+    expect(testAuth.currentUser?.email, 'account-a@example.com');
   });
 
   testWidgets('02 feed shows the two sample posts', (tester) async {
@@ -159,7 +159,7 @@ void main() {
     await openFeed(tester);
     await createPost(tester, 'My first Flutter social media post!');
     final first = tester.widget<PostCard>(find.byType(PostCard).first);
-    expect(first.post.username, 'admin');
+    expect(first.post.username, 'account-a@example.com');
     expect(first.post.caption, 'My first Flutter social media post!');
     expect(find.byType(CreatePostSheet), findsNothing);
   });
@@ -311,9 +311,10 @@ void main() {
     await login(tester);
     await tester.tap(find.byType(NavigationDestination).at(3));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(ElevatedButton, 'Logout'));
     await tester.tap(find.widgetWithText(ElevatedButton, 'Logout'));
     await tester.pumpAndSettle();
-    expect(DemoAuth.currentUsername, isNull);
+    expect(testAuth.currentUser?.email, isNull);
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(find.byType(MainScreen), findsNothing);
     expect(
@@ -324,8 +325,8 @@ void main() {
     await tester.pumpAndSettle();
     await capture(tester, '02_register');
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Username'),
-      'Scyla',
+      find.widgetWithText(TextFormField, 'Email'),
+      'scyla@example.com',
     );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Password'),
@@ -337,13 +338,13 @@ void main() {
     );
     await tester.tap(find.widgetWithText(ElevatedButton, 'Register'));
     await tester.pumpAndSettle();
-    await login(tester, 'Scyla', 'secret');
-    expect(DemoAuth.currentUsername, 'Scyla');
+
+    expect(testAuth.currentUser?.email, 'scyla@example.com');
     await openFeed(tester);
     await createPost(tester, 'Posted as a registered user');
     expect(
       tester.widget<PostCard>(find.byType(PostCard).first).post.username,
-      'Scyla',
+      'scyla@example.com',
     );
   });
 
@@ -353,7 +354,7 @@ void main() {
     await startApp(tester);
     await tester.tap(find.text("Don't have an account? Register"));
     await tester.pumpAndSettle();
-    final username = find.widgetWithText(TextFormField, 'Username');
+    final username = find.widgetWithText(TextFormField, 'Email');
     final password = find.widgetWithText(TextFormField, 'Password');
     final confirm = find.widgetWithText(TextFormField, 'Confirm Password');
     await tester.enterText(username, 'ab');
@@ -361,13 +362,13 @@ void main() {
     await tester.enterText(confirm, 'other');
     await tester.tap(find.widgetWithText(ElevatedButton, 'Register'));
     await tester.pumpAndSettle();
-    expect(find.text('Use at least 3 characters.'), findsOneWidget);
+    expect(find.text('Enter a valid email address.'), findsOneWidget);
     expect(find.text('Use at least 6 characters.'), findsOneWidget);
     expect(find.text('Passwords do not match.'), findsOneWidget);
     await tester.enterText(username, 'ADMIN');
     await tester.tap(find.widgetWithText(ElevatedButton, 'Register'));
     await tester.pumpAndSettle();
-    expect(find.text('This username is reserved.'), findsOneWidget);
+    expect(find.text('Enter a valid email address.'), findsOneWidget);
     final passwordInput = find.descendant(
       of: password,
       matching: find.byType(TextField),
@@ -378,20 +379,6 @@ void main() {
     );
     await tester.pump();
     expect(tester.widget<TextField>(passwordInput).obscureText, isFalse);
-    expect(DemoAuth.registeredUsername, isNull);
+    expect(testAuth.currentUser?.email, isNull);
   });
-
-  test(
-    'failed login and registration do not authenticate; admin remains valid',
-    () {
-      DemoAuth.logout();
-      DemoAuth.register('student', 'secret');
-      expect(DemoAuth.currentUsername, isNull);
-      expect(DemoAuth.login('student', 'wrong'), isFalse);
-      expect(DemoAuth.currentUsername, isNull);
-      expect(DemoAuth.login('admin', 'admin123'), isTrue);
-      DemoAuth.logout();
-      expect(DemoAuth.currentUsername, isNull);
-    },
-  );
 }

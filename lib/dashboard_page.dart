@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
+import 'image_upload_page.dart';
 import 'student_crud_page.dart';
 
 class DashboardPage extends StatelessWidget {
   final String username;
 
-  const DashboardPage({super.key, required this.username});
+  const DashboardPage({super.key, required this.username, this.auth});
+
+  final FirebaseAuth? auth;
 
   @override
   Widget build(BuildContext context) {
@@ -55,12 +59,24 @@ class DashboardPage extends StatelessWidget {
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => const StudentCrudPage(),
+                  builder: (context) => StudentCrudPage(auth: auth),
                 ),
               );
             },
             icon: const Icon(Icons.storage),
             label: const Text('Manage Student Records'),
+          ),
+          const SizedBox(height: 20),
+          ElevatedButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => ImageUploadPage(auth: auth),
+                ),
+              );
+            },
+            icon: const Icon(Icons.cloud_upload),
+            label: const Text('Upload Image'),
           ),
         ],
       ),

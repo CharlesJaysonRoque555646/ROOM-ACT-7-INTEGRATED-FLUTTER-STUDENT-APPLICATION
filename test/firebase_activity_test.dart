@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:roque_navigation_app/demo_auth.dart';
 import 'package:roque_navigation_app/login_screen.dart';
 import 'package:roque_navigation_app/main_screen.dart';
 import 'package:roque_navigation_app/social_media/create_post_sheet.dart';
@@ -26,12 +25,12 @@ void main() {
     await tester.tap(find.byTooltip('Hide password'));
     await tester.pump();
     expect(tester.widget<TextField>(input('Password')).obscureText, isTrue);
-    await tester.enterText(field('Username'), '  admin  ');
-    await tester.enterText(field('Password'), 'admin123');
+    await tester.enterText(field('Email'), '  account-a@example.com  ');
+    await tester.enterText(field('Password'), 'test-password');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(find.byType(MainScreen), findsOneWidget);
-    expect(DemoAuth.currentUsername, 'admin');
+    expect(support.testAuth.currentUser?.email, 'account-a@example.com');
   });
 
   testWidgets('Activity registration visibility controls are independent', (
@@ -67,14 +66,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ElevatedButton, 'Register'));
       await tester.pumpAndSettle();
-      expect(find.text('Use at least 3 characters.'), findsOneWidget);
+      expect(find.text('Enter a valid email address.'), findsOneWidget);
       expect(find.text('Enter a password.'), findsOneWidget);
       expect(find.text('Confirm your password.'), findsOneWidget);
-      expect(DemoAuth.registeredUsername, isNull);
+      expect(support.testAuth.currentUser?.email, isNull);
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(find.byType(LoginScreen), findsOneWidget);
-      expect(DemoAuth.currentUsername, isNull);
+      expect(support.testAuth.currentUser?.email, isNull);
     },
   );
 

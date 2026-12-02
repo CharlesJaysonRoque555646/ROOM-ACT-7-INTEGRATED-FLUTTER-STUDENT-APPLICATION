@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'dashboard_page.dart';
 import 'calculator_screen.dart';
 import 'profile_page.dart';
-import 'demo_auth.dart';
 import 'social_media/social_media.dart';
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({super.key});
+  const MainScreen({super.key, required this.user, this.auth});
+
+  final User user;
+  final FirebaseAuth? auth;
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -20,12 +23,12 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
-    final username = DemoAuth.currentUsername!;
+    final username = widget.user.email ?? widget.user.uid;
     pages = [
-      DashboardPage(username: username),
+      DashboardPage(username: username, auth: widget.auth),
       const CalculatorScreen(),
       SocialMediaPage(username: username),
-      ProfilePage(username: username),
+      ProfilePage(user: widget.user, auth: widget.auth),
     ];
   }
 

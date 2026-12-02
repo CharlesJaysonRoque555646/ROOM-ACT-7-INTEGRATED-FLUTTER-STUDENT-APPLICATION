@@ -1,10 +1,91 @@
-# Roque Navigation App
+# Roque Student Application
 
-CCE 106: Demo Authentication, StatefulWidget, and Bottom Navigation.
+CCE 106: Firebase Email/Password Authentication activity, continuing Activities 7-10.
 
-The app contains four destinations in order: Dashboard, Calculator, Social, Profile.
-Login and registration use DemoAuth with one account stored in memory.
-Default login: admin / admin123.
+## Current activity
+
+Login and registration use Firebase Email/Password Authentication. Register an
+email/password account in the app; the previous hardcoded admin login is removed.
+AuthGate listens to the Firebase session. Anonymous sessions show Login. Signing
+out or switching accounts discards the previous account's entire navigation stack.
+
+The four tabs remain Dashboard, Calculator, Social, and Profile. Dashboard and
+new Social posts show the signed-in email. Profile shows the account email, UID,
+and Logout alongside the existing student information. IndexedStack preserves
+Calculator and Social state while changing tabs. Social is still in memory and
+resets when MainScreen is recreated.
+
+Student records use `users/{uid}/students/{documentId}`. The existing Create,
+Read, Update, Delete, validation, and deletion confirmation are retained.
+Cloudinary uploads now save `imageUrl`, `publicId`, and a server `createdAt`
+timestamp under `users/{uid}/uploads/{uploadId}`. Uploads capture the account
+before starting and reject an account change before saving metadata. Metadata
+save errors explicitly warn that the image may already exist in Cloudinary.
+
+On 2 December 2026, Email/Password was enabled and the updated `firestore.rules`
+were published in Firebase project `roque-student-app-555646`. Student and upload
+records are restricted to their signed-in non-anonymous owner. Older anonymous
+records remain under their original UID. No migration is performed.
+
+Run from this folder:
+
+```powershell
+flutter pub get
+flutter run -d chrome
+```
+
+Or double-click `START_STUDENT_APP.cmd`. Use Register for a new account, or log
+in with an existing registered email and password.
+
+Validation: 74 application tests passed (76 including setup/teardown), analysis
+found no issues, and the Web release build passed. Because this restricted
+session blocks the standard test runner's loopback connection, tests ran in the
+Flutter test engine using the same test declarations and assertions. Firebase
+and Cloudinary responses in automated tests are isolated doubles; these results
+do not substitute for the activity's live two-account demonstration.
+
+Results are in `docs/firebase_auth_test_results.txt`,
+`docs/firebase_auth_analysis_results.txt`, and
+`docs/firebase_auth_web_build_results.txt`.
+See `docs/FIREBASE_AUTH_SETUP.md` for the live verification and submission steps.
+
+## Earlier activity notes
+
+The following sections describe earlier activities. Their DemoAuth and anonymous
+login instructions are historical; use the current activity instructions above.
+
+## Cloudinary image-upload activity
+
+Dashboard > **Upload Image** opens the new image-upload page. Select a JPG,
+JPEG, or PNG up to 5 MB, check its local preview, then upload. The page displays
+the uploaded image and Cloudinary HTTPS URL. **Copy Image URL** copies that URL
+for the existing Social > + > Image URL field. Add a caption and submit the
+post. Canceling selection preserves the previous image; selecting a new valid
+image clears the previous upload result. Selection and upload controls are
+disabled while a request is running.
+
+The public Cloud Name is `vcjlwoxo`; the saved unsigned preset is
+`student_image_upload`, restricted to `jpg,jpeg,png`. These values are in
+`lib/cloudinary_config.dart` and can also be supplied with Dart defines.
+Cloudinary currently has no per-preset file-size setting, so Flutter validates
+the 5 MB limit before reading or uploading a file. No API Secret is used.
+See https://cloudinary.com/documentation/upload_presets.
+
+Double-click `START_CLOUDINARY_APP.cmd` to fetch dependencies and launch Chrome,
+or run `flutter pub get` followed by `flutter run -d chrome` in VS Code.
+Keep the terminal open while using the app. Firebase setup from Activity 9
+remains in place.
+
+All 63 application tests passed on 2 December 2026, including 13 new upload
+tests. Analysis found no issues and the Web release build passed. The tests
+were run directly in the Flutter engine because this restricted session blocks
+the standard runner's loopback connection. Upload responses in those tests
+are simulated. Live browser checks confirmed the selected-image preview,
+successful upload, returned image URL, Cloudinary Media Library asset, and
+Social post. All five required screenshots are included in the report.
+The native Google Docs report
+is https://docs.google.com/document/d/173YQC5isXORKkC9cqbCsuFK85D5qTAVuRPMUIXMr61U/edit.
+See `docs/CLOUDINARY_SETUP.md` for the live verification checklist.
 
 ## Laboratory Activity 9
 

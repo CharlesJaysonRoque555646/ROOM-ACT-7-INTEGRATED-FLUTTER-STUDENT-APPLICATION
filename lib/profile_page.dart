@@ -1,35 +1,62 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
-import 'demo_auth.dart';
-import 'login_screen.dart';
+class ProfilePage extends StatefulWidget {
+  final User user;
+  final FirebaseAuth? auth;
 
-class ProfilePage extends StatelessWidget {
-  final String username;
+  const ProfilePage({super.key, required this.user, this.auth});
 
-  const ProfilePage({super.key, required this.username});
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
 
-  void logout(BuildContext context) {
-    DemoAuth.logout();
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-      (route) => false,
-    );
+class _ProfilePageState extends State<ProfilePage> {
+  bool signingOut = false;
+
+  Future<void> logout() async {
+    if (signingOut) return;
+    setState(() => signingOut = true);
+    try {
+      await (widget.auth ?? FirebaseAuth.instance).signOut();
+      // AuthGate removes this account's pages and displays Login.
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to sign out. Please retry.')),
+      );
+    } finally {
+      if (mounted) setState(() => signingOut = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Student Profile')),
-      body: Content(username: username, onLogout: () => logout(context)),
+      body: Content(
+        username: widget.user.email ?? widget.user.uid,
+        uid: widget.user.uid,
+        onLogout: signingOut ? null : logout,
+        signingOut: signingOut,
+      ),
     );
   }
 }
 
 class Content extends StatelessWidget {
   final String username;
-  final VoidCallback onLogout;
+  final String uid;
+  final VoidCallback? onLogout;
+  final bool signingOut;
 
-  const Content({super.key, required this.username, required this.onLogout});
+  const Content({
+    super.key,
+    required this.username,
+    required this.uid,
+    required this.onLogout,
+    required this.signingOut,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +92,14 @@ class Content extends StatelessWidget {
 
           const SizedBox(height: 8),
           Text('Logged in as: $username', textAlign: TextAlign.center),
+          ListTile(
+            title: const Text('Account Email'),
+            subtitle: SelectableText(username),
+          ),
+          ListTile(
+            title: const Text('Firebase UID'),
+            subtitle: SelectableText(uid),
+          ),
 
           const SizedBox(height: 5),
 
@@ -99,7 +134,7 @@ class Content extends StatelessWidget {
           ElevatedButton.icon(
             onPressed: onLogout,
             icon: const Icon(Icons.logout),
-            label: const Text('Logout'),
+            label: Text(signingOut ? 'Signing out...' : 'Logout'),
           ),
           const SizedBox(height: 20),
 

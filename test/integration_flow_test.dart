@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:roque_navigation_app/demo_auth.dart';
 import 'package:roque_navigation_app/login_screen.dart';
 import 'package:roque_navigation_app/main_screen.dart';
 import 'package:roque_navigation_app/social_media/post_card.dart';
@@ -30,8 +29,8 @@ Future<void> registerAndLogin(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await support.capture(tester, 'integration/02_register');
   await tester.enterText(
-    find.widgetWithText(TextFormField, 'Username'),
-    'Scyla',
+    find.widgetWithText(TextFormField, 'Email'),
+    'scyla@example.com',
   );
   await tester.enterText(
     find.widgetWithText(TextFormField, 'Password'),
@@ -43,8 +42,7 @@ Future<void> registerAndLogin(WidgetTester tester) async {
   );
   await tester.tap(find.widgetWithText(ElevatedButton, 'Register'));
   await tester.pumpAndSettle();
-  expect(find.byType(LoginScreen), findsOneWidget);
-  await support.login(tester, 'Scyla', 'secret');
+  expect(find.byType(MainScreen), findsOneWidget);
 }
 
 void main() {
@@ -61,7 +59,7 @@ void main() {
     await support.startApp(tester);
     await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));
     await tester.pumpAndSettle();
-    expect(find.text('Enter your username.'), findsOneWidget);
+    expect(find.text('Enter your email address.'), findsOneWidget);
     expect(find.text('Enter your password.'), findsOneWidget);
   });
 
@@ -70,8 +68,8 @@ void main() {
   ) async {
     await support.startApp(tester);
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Username'),
-      'admin',
+      find.widgetWithText(TextFormField, 'Email'),
+      'account-a@example.com',
     );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Password'),
@@ -79,9 +77,9 @@ void main() {
     );
     await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));
     await tester.pumpAndSettle();
-    expect(find.text('Invalid username or password.'), findsOneWidget);
+    expect(find.text('Login failed: invalid-credential'), findsOneWidget);
     expect(find.byType(MainScreen), findsNothing);
-    expect(DemoAuth.currentUsername, isNull);
+    expect(support.testAuth.currentUser?.email, isNull);
   });
 
   testWidgets('Integration 04 admin opens Dashboard in correct tab order', (
@@ -108,7 +106,7 @@ void main() {
   ) async {
     await support.startApp(tester);
     await support.login(tester);
-    expect(find.text('Welcome, admin!'), findsOneWidget);
+    expect(find.text('Welcome, account-a@example.com!'), findsOneWidget);
     await support.capture(tester, 'integration/03_dashboard');
   });
 
@@ -176,7 +174,7 @@ void main() {
     await support.createPost(tester, 'My integrated Flutter app!');
     expect(
       tester.widget<PostCard>(find.byType(PostCard).first).post.username,
-      'admin',
+      'account-a@example.com',
     );
   });
 
@@ -221,7 +219,7 @@ void main() {
     expect(find.text('BSIT'), findsOneWidget);
     expect(find.text('3447'), findsOneWidget);
     expect(find.text('c.roque.555646@umindanao.edu.ph'), findsOneWidget);
-    expect(find.text('Logged in as: admin'), findsOneWidget);
+    expect(find.text('Logged in as: account-a@example.com'), findsOneWidget);
     expect(find.widgetWithText(ElevatedButton, 'Logout'), findsOneWidget);
     await support.capture(tester, 'integration/06_profile');
   });
@@ -232,9 +230,10 @@ void main() {
     await support.startApp(tester);
     await support.login(tester);
     await selectTab(tester, 3);
+    await tester.ensureVisible(find.widgetWithText(ElevatedButton, 'Logout'));
     await tester.tap(find.widgetWithText(ElevatedButton, 'Logout'));
     await tester.pumpAndSettle();
-    expect(DemoAuth.currentUsername, isNull);
+    expect(support.testAuth.currentUser?.email, isNull);
     expect(find.byType(LoginScreen), findsOneWidget);
     expect(find.byType(MainScreen), findsNothing);
     expect(
@@ -248,9 +247,9 @@ void main() {
     (tester) async {
       await support.startApp(tester);
       await registerAndLogin(tester);
-      expect(find.text('Welcome, Scyla!'), findsOneWidget);
+      expect(find.text('Welcome, scyla@example.com!'), findsOneWidget);
       await selectTab(tester, 3);
-      expect(find.text('Logged in as: Scyla'), findsOneWidget);
+      expect(find.text('Logged in as: scyla@example.com'), findsOneWidget);
       expect(find.text('Charles Jayson R Roque'), findsOneWidget);
     },
   );
@@ -264,7 +263,7 @@ void main() {
     await support.createPost(tester, 'A registered account post');
     expect(
       tester.widget<PostCard>(find.byType(PostCard).first).post.username,
-      'Scyla',
+      'scyla@example.com',
     );
   });
 
